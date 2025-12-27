@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login | Loan Prediction System</title>
+<style>
+:root {
+    --bg-dark: #0f172a;
+    --primary: #3b82f6;
+    --secondary: #06b6d4;
+    --text-main: #e5e7eb;
+    --text-muted: #9ca3af;
+    --border: #1f2933;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+    font-family: "Inter", system-ui, sans-serif;
+    background: radial-gradient(circle at top, #1e3a8a, #020617 70%);
+    color: var(--text-main);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    min-height:100vh;
+    padding: 20px;
+}
+.card {
+    background: linear-gradient(180deg, #020617, #020617cc);
+    border:1px solid var(--border);
+    border-radius:18px;
+    padding:40px 30px;
+    max-width:400px;
+    width:100%;
+    box-shadow:0 10px 30px rgba(0,0,0,0.5);
+    text-align:center;
+}
+.card h1 {
+    font-size:2rem;
+    background: linear-gradient(135deg,#60a5fa,#22d3ee);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom:10px;
+}
+.card p { color: var(--text-muted); margin-bottom:30px; }
+input {
+    width:100%;
+    padding:12px;
+    margin-bottom:20px;
+    background:#020617;
+    border:1px solid var(--border);
+    border-radius:10px;
+    color:var(--text-main);
+    font-size:1rem;
+}
+input:focus { outline:none; border-color:var(--primary); }
+button {
+    width:100%;
+    padding:14px;
+    border:none;
+    border-radius:12px;
+    font-weight:600;
+    font-size:1rem;
+    cursor:pointer;
+    background: linear-gradient(135deg,var(--primary),var(--secondary));
+    color:white;
+    transition: all 0.3s ease;
+}
+button:hover { opacity:0.9; transform: translateY(-1px); }
+button:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+.error { display:none; margin-top:20px; padding:14px; border-radius:10px; background:#7f1d1d; color:#fecaca; }
+.success { display: none; margin-top: 20px; padding: 14px; border-radius: 10px; background: #065f46; color: #d1fae5; }
+.links { margin-top: 20px; display: flex; flex-direction: column; gap: 10px; }
+.links a { color: var(--primary); text-decoration: none; font-size: 0.9rem; }
+.links a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+<div class="card">
+    <h1>💳 Welcome Back</h1>
+    <p>Login to predict loan approvals</p>
+
+    <form id="loginForm">
+        <input type="text" id="username" placeholder="Username" required autocomplete="username">
+        <input type="password" id="password" placeholder="Password" required autocomplete="current-password">
+        <button type="submit" id="loginBtn">Login</button>
+    </form>
+
+    <div class="error" id="errorBox"></div>
+    <div class="success" id="successBox"></div>
+
+    <div class="links">
+        <a href="register.html">Don't have an account? Register</a>
+        <a href="forgot-password.html">Forgot Password?</a>
+    </div>
+</div>
+
+<script>
+const API = "http://127.0.0.1:8000";
+
+if (localStorage.getItem("access_token")) {
+    window.location.href = "index.html";
+}
+
+function showError(msg) {
+    document.getElementById("errorBox").textContent = msg;
+    document.getElementById("errorBox").style.display = "block";
+    document.getElementById("successBox").style.display = "none";
+}
+
+function showSuccess(msg) {
+    document.getElementById("successBox").textContent = msg;
+    document.getElementById("successBox").style.display = "block";
+    document.getElementById("errorBox").style.display = "none";
+}
+
+document.getElementById("loginForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    document.getElementById("errorBox").style.display = "none";
+    document.getElementById("successBox").style.display = "none";
+
+    const loginBtn = document.getElementById("loginBtn");
+    loginBtn.disabled = true;
+    loginBtn.textContent = "Logging in...";
+
+    const formData = new URLSearchParams();
+    formData.append('username', document.getElementById("username").value);
+    formData.append('password', document.getElementById("password").value);
+
+    try {
+        const res = await fetch(`${API}/auth/login`, {
+            method: "POST",
+            headers: { "Content-Type": "application/x-www-form-urlencoded" },
+            body: formData
+        });
+
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Login failed");
+
+        localStorage.setItem("access_token", data.access_token);
+        showSuccess("✅ Login successful! Redirecting...");
+        setTimeout(() => window.location.href = "index.html", 1000);
+
+    } catch(err) {
+        showError("❌ " + err.message);
+        loginBtn.disabled = false;
+        loginBtn.textContent = "Login";
+    }
+});
+</script>
+</body>
+</html>

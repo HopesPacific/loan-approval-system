@@ -1,0 +1,3 @@
+name,annual_income,debt_to_income_ratio,credit_score,loan_amount,interest_rate,gender,marital_status,education_level,employment_status,loan_purpose,grade_subgrade,prediction,approval_probability,rejection_probability,timestamp
+Approved Applicant,1500000,0.15,780,300000,12.5,Male,Married,Bachelor's,Employed,Business,A1,✅ LOAN APPROVED,99.4%,0.6%,2025-12-27 18:00:01
+Rejected Applicant,200000,0.65,420,900000,24.0,Male,Single,High School,Unemployed,Personal,D3,❌ LOAN REJECTED,0.3%,99.7%,2025-12-27 18:00:01
